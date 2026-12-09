@@ -1,10 +1,10 @@
 // ==UserScript==
-// @name         Bypass X
-// @name:en      Bypass X
+// @name         Bypass X Void
+// @name:en      Bypass X Void
 // @namespace    https://evade.local/bypass
 // @version      1.5.3
-// @description  Evade Bypass · all-in-one key bypass: instant Platorelay/Platoboost redirects (no 5s stalls), Google-account verification picked once with no account-list re-opens, Cloudflare verify -> auto Continue/Done/Open-destination, 5s waits skipped, key created and copied, Lootlabs always over Linkvertise. Linkvertise via bypass.vip (one-touch hCaptcha start, destination opens automatically).
-// @description:en Evade Bypass · all-in-one key bypass: instant Platorelay/Platoboost redirects (no 5s stalls), Google-account verification picked once with no account-list re-opens, Cloudflare verify -> auto Continue/Done/Open-destination, 5s waits skipped, key created and copied, Lootlabs always over Linkvertise. Linkvertise via bypass.vip (one-touch hCaptcha start, destination opens automatically).
+// @description  Bypass X Bypass · all-in-one key bypass: instant Platorelay/Platoboost redirects (no 5s stalls), Google-account verification picked once with no account-list re-opens, Cloudflare verify -> auto Continue/Done/Open-destination, 5s waits skipped, key created and copied, Lootlabs always over Linkvertise. Linkvertise via bypass.vip (one-touch hCaptcha start, destination opens automatically).
+// @description:en Bypass X Bypass · all-in-one key bypass: instant Platorelay/Platoboost redirects (no 5s stalls), Google-account verification picked once with no account-list re-opens, Cloudflare verify -> auto Continue/Done/Open-destination, 5s waits skipped, key created and copied, Lootlabs always over Linkvertise. Linkvertise via bypass.vip (one-touch hCaptcha start, destination opens automatically).
 // @author       Monit
 // @license      MIT
 // @icon         data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2314161c'/%3E%3Cpath d='M14 30L16 10l14 9h4l14-9 2 20c3 12-6 24-18 24S11 42 14 30z' fill='%235ac8b4'/%3E%3Ccircle cx='25' cy='33' r='3' fill='%2314161c'/%3E%3Ccircle cx='39' cy='33' r='3' fill='%2314161c'/%3E%3Cpath d='M29 41l3 3 3-3z' fill='%2314161c'/%3E%3C/svg%3E
@@ -76,15 +76,15 @@
 // @connect      skipped.lol
 // @connect      *
 // ==/UserScript==
-/* Evade runs once per document — a duplicate install yields instantly. */
-if (window.__evadeV1 === true) { throw new Error("Evade: already running in this document"); }
-window.__evadeV1 = true;
+/* Bypass X runs once per document — a duplicate install yields instantly. */
+if (window.__bypassxV1 === true) { throw new Error("Bypass X: already running in this document"); }
+window.__bypassxV1 = true;
 
-/* ═══ Evade · connection warm-up ══════════════════════════════════════════
+/* ═══ Bypass X · connection warm-up ══════════════════════════════════════════
    Opens the network connections the check and the page need before they are
    asked for (DNS + TLS), which removes a few hundred ms on a slow link.
    Changes nothing on the page. */
-(function evadeWarm() {
+(function bypassxWarm() {
     try {
         if (window.self !== window.top) return;
         const h = location.hostname.toLowerCase();
@@ -95,8 +95,8 @@ window.__evadeV1 = true;
     } catch (e) {}
 })();
 
-/* ═══ Evade · redirects ═══════════════════════════════════════════════════
-   1) Your own rules (menu: "Evade: add redirect rule"): a host and a target
+/* ═══ Bypass X · redirects ═══════════════════════════════════════════════════
+   1) Your own rules (menu: "Bypass X: add redirect rule"): a host and a target
       URL. {url} in the target is replaced with the current page URL
       (encoded), {raw} with it unencoded. Example: host "example.com",
       target "https://my-site.example/go?u={url}".
@@ -109,7 +109,7 @@ window.__evadeV1 = true;
    Nothing here touches captchas or timers. Loop guard: at most 2 redirects per
    page per minute, then it stops and tells you. Menu: toggle on/off, list and
    clear rules. */
-(function evadeRedirects() {
+(function bypassxRedirects() {
     try {
         if (window.self !== window.top) return;
         const get = (k, d) => { try { return typeof GM_getValue === "function" ? GM_getValue(k, d) : d; } catch (e) { return d; } };
@@ -118,7 +118,7 @@ window.__evadeV1 = true;
         const cardMsg = (t) => {
             try {
                 const d = document.createElement("div");
-                d.textContent = "🐱 Evade — " + t;
+                d.textContent = "🐱 Bypass X — " + t;
                 d.style.cssText = "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;max-width:92vw;padding:10px 14px;border-radius:12px;background:#14161c;color:#5ac8b4;border:1px solid #5ac8b4;font:600 13px/1.4 system-ui,sans-serif;pointer-events:none;text-align:center";
                 (document.documentElement || document.body).appendChild(d);
                 setTimeout(() => { try { d.remove(); } catch (e) {} }, 7000);
@@ -128,40 +128,40 @@ window.__evadeV1 = true;
         /* menu */
         try {
             if (typeof GM_registerMenuCommand === "function") {
-                GM_registerMenuCommand("Evade: redirects ON/OFF", () => {
-                    const on = get("evadeRedirects", true) !== false;
-                    set("evadeRedirects", !on);
+                GM_registerMenuCommand("Bypass X: redirects ON/OFF", () => {
+                    const on = get("bypassxRedirects", true) !== false;
+                    set("bypassxRedirects", !on);
                     cardMsg("redirects " + (!on ? "ON" : "OFF"));
                 });
-                GM_registerMenuCommand("Evade: add redirect rule", () => {
+                GM_registerMenuCommand("Bypass X: add redirect rule", () => {
                     const host = (window.prompt("Host to redirect from (example.com):", location.hostname) || "").trim().toLowerCase();
                     if (!host) return;
                     const to = (window.prompt("Target URL. Use {url} for this page's address:", "https://") || "").trim();
                     if (!isHttp(to)) { cardMsg("target must start with http:// or https://"); return; }
-                    const rules = get("evadeRules", []);
+                    const rules = get("bypassxRules", []);
                     rules.push({ host: host, to: to });
-                    set("evadeRules", rules);
+                    set("bypassxRules", rules);
                     cardMsg("rule saved: " + host);
                 });
-                GM_registerMenuCommand("Evade: show redirect rules", () => {
-                    const rules = get("evadeRules", []);
+                GM_registerMenuCommand("Bypass X: show redirect rules", () => {
+                    const rules = get("bypassxRules", []);
                     cardMsg(rules.length ? rules.map((r) => r.host + " → " + r.to).join(" | ") : "no rules yet");
                 });
-                GM_registerMenuCommand("Evade: clear redirect rules", () => { set("evadeRules", []); cardMsg("rules cleared"); });
+                GM_registerMenuCommand("Bypass X: clear redirect rules", () => { set("bypassxRules", []); cardMsg("rules cleared"); });
             }
         } catch (e) {}
 
-        if (get("evadeRedirects", true) === false) return;
+        if (get("bypassxRedirects", true) === false) return;
 
         /* loop guard */
         let g = { n: 0, t: Date.now() };
-        try { g = JSON.parse(sessionStorage.getItem("evade.rd.v1") || "null") || g; } catch (e) {}
+        try { g = JSON.parse(sessionStorage.getItem("bypassx.rd.v1") || "null") || g; } catch (e) {}
         if (Date.now() - g.t > 60000) g = { n: 0, t: Date.now() };
         if (g.n >= 2) { try { setTimeout(() => cardMsg("redirect paused — loop guard"), 800); } catch (e) {} return; }
         const go = (u, why) => {
             if (!isHttp(u) || u === location.href) return false;
             g.n += 1;
-            try { sessionStorage.setItem("evade.rd.v1", JSON.stringify(g)); } catch (e) {}
+            try { sessionStorage.setItem("bypassx.rd.v1", JSON.stringify(g)); } catch (e) {}
             try { window.stop(); } catch (e) {}
             try { location.replace(u); } catch (e) { location.href = u; }
             return true;
@@ -170,7 +170,7 @@ window.__evadeV1 = true;
         const host = location.hostname.toLowerCase();
 
         /* 1) user rules */
-        const rules = get("evadeRules", []);
+        const rules = get("bypassxRules", []);
         for (const r of rules) {
             if (!r || !r.host) continue;
             if (host === r.host || host.endsWith("." + r.host)) {
@@ -202,12 +202,12 @@ window.__evadeV1 = true;
     } catch (e) {}
 })();
 
-/* ═══ Evade · bypass stopwatch ═══════════════════════════════════════════
+/* ═══ Bypass X · bypass stopwatch ═══════════════════════════════════════════
    Pure measurement — it only watches the page, it never clicks or changes
    anything. Marks: page start, check shown, check solved (by you), done
    (destination opened). When done it shows a small summary card and keeps the
-   last result for the menu command "Evade: show last time". */
-(function evadeStopwatch() {
+   last result for the menu command "Bypass X: show last time". */
+(function bypassxStopwatch() {
     try {
         if (window.self !== window.top) return;
         const T0 = performance.now();
@@ -227,7 +227,7 @@ window.__evadeV1 = true;
             try {
                 if (!document.documentElement) return;
                 const d = document.createElement("div");
-                d.textContent = "🐱 Evade — " + text;
+                d.textContent = "🐱 Bypass X — " + text;
                 d.style.cssText = "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;max-width:92vw;padding:10px 14px;border-radius:12px;background:#14161c;color:#5ac8b4;border:1px solid #5ac8b4;font:600 13px/1.4 system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.4);pointer-events:none;text-align:center";
                 document.documentElement.appendChild(d);
                 setTimeout(() => { try { d.remove(); } catch (e) {} }, 12000);
@@ -241,11 +241,11 @@ window.__evadeV1 = true;
                     const t = document.querySelector('input[name="cf-turnstile-response"], textarea[name="h-captcha-response"], textarea[name="g-recaptcha-response"]');
                     if ((t && t.value && t.value.trim().length > 10) || (typeof window.TOKEN === "string" && window.TOKEN.length > 10)) mark("checkSolved");
                 }
-                if (!shown && (window.__evadeDestOnce === true)) {
+                if (!shown && (window.__bypassxDestOnce === true)) {
                     shown = true;
                     mark("done");
                     const text = summary();
-                    try { if (typeof GM_setValue === "function") GM_setValue("evadeLastTime", text + " (" + location.hostname + ")"); } catch (e) {}
+                    try { if (typeof GM_setValue === "function") GM_setValue("bypassxLastTime", text + " (" + location.hostname + ")"); } catch (e) {}
                     card(text);
                     clearInterval(iv);
                 }
@@ -254,9 +254,9 @@ window.__evadeV1 = true;
         setTimeout(() => clearInterval(iv), 600000);
         try {
             if (typeof GM_registerMenuCommand === "function") {
-                GM_registerMenuCommand("Evade: show last time", () => {
+                GM_registerMenuCommand("Bypass X: show last time", () => {
                     let last = "";
-                    try { last = GM_getValue("evadeLastTime", ""); } catch (e) {}
+                    try { last = GM_getValue("bypassxLastTime", ""); } catch (e) {}
                     card(last || "no finished bypass yet — current: " + summary());
                 });
             }
@@ -264,7 +264,7 @@ window.__evadeV1 = true;
     } catch (e) {}
 })();
 
-/* ═══ Evade · /captcha?urid= gate driver (learned from upstream linus 6.0.1)
+/* ═══ Bypass X · /captcha?urid= gate driver (learned from upstream linus 6.0.1)
    The exact check page: #go + .cf-turnstile + the page's own TOKEN global.
    When the HUMAN has solved the check (token in the standard field or TOKEN)
    and the page enables #go, press it once. Nothing is solved or spoofed —
@@ -280,7 +280,7 @@ window.__evadeV1 = true;
                 const btn = document.getElementById("go");
                 const ts = document.querySelector(".cf-turnstile");
                 if (!btn || !ts) return false;
-                try { btn.setAttribute("data-evade-gate", "1"); } catch (e) {}
+                try { btn.setAttribute("data-bypassx-gate", "1"); } catch (e) {}
                 if (document.body && document.body.classList.contains("done")) return true;
                 if (document.body && document.body.classList.contains("busy")) return false;
                 const tokInput = ts.querySelector('input[name="cf-turnstile-response"]');
@@ -290,7 +290,7 @@ window.__evadeV1 = true;
                 );
                 if (!btn.disabled && hasToken && Date.now() - lastClick >= 300) {
                     lastClick = Date.now();
-                    try { btn.setAttribute("data-evade-gate", "1"); } catch (e) {}
+                    try { btn.setAttribute("data-bypassx-gate", "1"); } catch (e) {}
                     try { btn.click(); } catch (e) {}
                 }
                 return false;
@@ -331,7 +331,7 @@ window.__evadeV1 = true;
        ════════════════════════════════════════════════════════════════════════ */
     (() => {
         "use strict";
-        const VERSION = "Evade-1.0.3";
+        const VERSION = "Bypass X-1.0.3";
         const win = typeof unsafeWindow !== "undefined" && unsafeWindow ? unsafeWindow : window;
 
         if (typeof GM_getValue === "function" && GM_getValue("btEnabled", true) === false) return;
@@ -1037,7 +1037,7 @@ window.__evadeV1 = true;
         const HOST_RE = /^(?:[a-z0-9-]+\.)*(?:auth)?(?:platorelay\.(?:com|net|app|me|xyz|io|dev)|platoboost\.(?:com|net|app|me|xyz|io|dev)|skipped\.lol)$/;
         if (!HOST_RE.test(HOST)) return;
 
-        const VERSION = "Evade-1.0.3";
+        const VERSION = "Bypass X-1.0.3";
 
         const page = (() => {
             try { return typeof unsafeWindow !== "undefined" && unsafeWindow ? unsafeWindow : window; } catch (e) { return window; }
@@ -1112,11 +1112,11 @@ window.__evadeV1 = true;
             const entry = { t: new Date().toISOString().slice(11, 19), level: level || "info", msg: String(msg) };
             LOG.push(entry);
             if (LOG.length > 250) LOG.shift();
-            try { if (LOG.length < 4) console.info("[Evade]", msg); } catch (e) {}
+            try { if (LOG.length < 4) console.info("[Bypass X]", msg); } catch (e) {}
             return entry;
         }
         const logText = () =>
-            "Evade v" + VERSION + "\n" + location.href + "\n" + LOG.map((e) => e.t + " [" + e.level + "] " + e.msg).join("\n");
+            "Bypass X v" + VERSION + "\n" + location.href + "\n" + LOG.map((e) => e.t + " [" + e.level + "] " + e.msg).join("\n");
 
         /* ══════════════════════════════════════════════════════════════════════
            1. URL CLASSIFICATION + NAVIGATION MACHINERY
@@ -1330,14 +1330,14 @@ window.__evadeV1 = true;
         }
         function openTaskTab(abs) {
             try {
-                /* Evade: one open per task URL per page — every presser's click
+                /* Bypass X: one open per task URL per page — every presser's click
                    funnels through here and a second press must never spawn a
-                   duplicate evade tab */
+                   duplicate bypassx tab */
                 const __key = String(abs);
-                window.__evadeTaskOnce = window.__evadeTaskOnce || new Map();
-                const __last = window.__evadeTaskOnce.get(__key) || 0;
+                window.__bypassxTaskOnce = window.__bypassxTaskOnce || new Map();
+                const __last = window.__bypassxTaskOnce.get(__key) || 0;
                 if (now() - __last < 8000) return;
-                window.__evadeTaskOnce.set(__key, now());
+                window.__bypassxTaskOnce.set(__key, now());
             } catch (e) {}
             try {
                 if (typeof GM_openInTab === "function") {
@@ -1600,11 +1600,11 @@ window.__evadeV1 = true;
             rec.n += 1; rec.last = t;
             elClicks.set(el, rec);
             try {
-                const raw = JSON.parse(sessionStorage.getItem("evade.click.v1") || "null");
+                const raw = JSON.parse(sessionStorage.getItem("bypassx.click.v1") || "null");
                 const rec2 = (!raw || raw.url !== location.href || t - raw.t > 10000)
                     ? { url: location.href, n: 0, t: t } : raw;
                 rec2.n += 1; rec2.t = t;
-                sessionStorage.setItem("evade.click.v1", JSON.stringify(rec2));
+                sessionStorage.setItem("bypassx.click.v1", JSON.stringify(rec2));
                 return rec2.n <= 3 ? "ok" : "loop";
             } catch (e) { return "ok"; }
         }
@@ -1685,8 +1685,8 @@ window.__evadeV1 = true;
                 if (built || !document.body) return;
                 built = true;
                 host = document.createElement("div");
-                host.id = "evade-widget";
-                host.setAttribute("data-evade", "hud");
+                host.id = "bypassx-widget";
+                host.setAttribute("data-bypassx", "hud");
                 host.style.cssText = "all:initial;position:fixed;inset:auto auto 0 0;width:0;height:0;z-index:2147483000;";
                 (document.body || document.documentElement).appendChild(host);
                 root = host.attachShadow({ mode: "closed" });
@@ -1698,7 +1698,7 @@ window.__evadeV1 = true;
                 wrap.innerHTML = `
                   <div class="pill" data-pill>
                     <span class="dot" data-dot></span>
-                    <span class="brand">🐱 Bypass X<span>.</span></span>
+                    <span class="brand">🐱 Bypass X Void<span>.</span></span>
                     <span class="status" data-status>starting…</span>
                     <button class="btn" data-a="now" title="Click the gate now (Alt+Enter)">⚡</button>
                     <button class="btn" data-a="pause" title="Pause / resume (Alt+M)">❚❚</button>
@@ -1843,7 +1843,7 @@ window.__evadeV1 = true;
             for (const el of list) {
                 try {
                     if (!el || !isVisible(el)) continue;
-                    if (el.closest && el.closest("#evade-widget")) continue;
+                    if (el.closest && el.closest("#bypassx-widget")) continue;
                     const raw = labelOf(el);
                     if (!raw || raw.length > 120) continue;
                     const cleaned = cleanLabel(raw);
@@ -1936,7 +1936,7 @@ window.__evadeV1 = true;
             if (!pageMentionsKey()) return null;
             const preferred = [];
             for (const el of queryAllDeep(KEY_FIELD_SEL)) {
-                if (el.closest && el.closest("#evade-widget")) continue;
+                if (el.closest && el.closest("#bypassx-widget")) continue;
                 const raw = el.value != null && String(el.value).trim() ? el.value : (el.textContent || "");
                 const text = squash(raw);
                 if (text.length < 16 || text.length > 300) continue;
@@ -2159,7 +2159,7 @@ window.__evadeV1 = true;
                             loopHoldUntil = now() + hold;
                             log("verification loop (back to " + url.replace(location.origin, "") + " ×" + rec.n + ") — auto-click paused " + Math.round(hold / 1000) + "s", "warn");
                             UI.status("loop detected — paused " + Math.round(hold / 1000) + "s", "warn");
-                            UI.toast("Evade: the gateway keeps sending you back. Paused " + Math.round(hold / 1000) + "s — click the gate once by hand (⚡ forces it).");
+                            UI.toast("Bypass X: the gateway keeps sending you back. Paused " + Math.round(hold / 1000) + "s — click the gate once by hand (⚡ forces it).");
                         }
                         return rec.n;
                     }
@@ -2428,7 +2428,7 @@ window.__evadeV1 = true;
                 CFG.enabled = !!v;
                 saveCfg();
                 UI.status(CFG.enabled ? "resumed" : "paused", CFG.enabled ? "busy" : "off");
-                UI.toast(CFG.enabled ? "Evade: auto-advance ON" : "Evade: auto-advance PAUSED");
+                UI.toast(CFG.enabled ? "Bypass X: auto-advance ON" : "Bypass X: auto-advance PAUSED");
                 log("auto-advance " + (CFG.enabled ? "on" : "off"));
                 if (CFG.enabled) { noActionSince = now(); loop(); }
             }
@@ -2444,7 +2444,7 @@ window.__evadeV1 = true;
                 tick(true);
                 const a = pickAction();
                 if (a) act(a);
-                else UI.toast("Evade: nothing clickable found");
+                else UI.toast("Bypass X: nothing clickable found");
             }
 
             function copyLastKey() {
@@ -2471,11 +2471,11 @@ window.__evadeV1 = true;
             Engine.start();
             if (typeof GM_registerMenuCommand === "function") {
                 try {
-                    GM_registerMenuCommand("Evade: pause / resume auto-advance", () => Engine.setEnabled(!CFG.enabled));
-                    GM_registerMenuCommand("Evade: click the gate now", () => Engine.poke());
-                    GM_registerMenuCommand("Evade: copy last key", () => Engine.copyLastKey());
-                    GM_registerMenuCommand("Evade: copy debug log", () => Engine.copyLog());
-                    GM_registerMenuCommand("Evade: reset settings", () => {
+                    GM_registerMenuCommand("Bypass X: pause / resume auto-advance", () => Engine.setEnabled(!CFG.enabled));
+                    GM_registerMenuCommand("Bypass X: click the gate now", () => Engine.poke());
+                    GM_registerMenuCommand("Bypass X: copy last key", () => Engine.copyLastKey());
+                    GM_registerMenuCommand("Bypass X: copy debug log", () => Engine.copyLog());
+                    GM_registerMenuCommand("Bypass X: reset settings", () => {
                         store.del(CFG_KEY);
                         UI.toast("Settings reset — reload the page");
                     });
@@ -2492,7 +2492,7 @@ window.__evadeV1 = true;
 
         /* debug handle */
         try {
-            page.EvadeScript = {
+            page.BypassXScript = {
                 version: VERSION,
                 cfg: CFG,
                 stats: stats,
@@ -2589,7 +2589,7 @@ window.__evadeV1 = true;
         return true;
     }
     function usable(btn) {
-        if (btn && btn.dataset && btn.dataset.evadeGate) return false;
+        if (btn && btn.dataset && btn.dataset.bypassxGate) return false;
         if (btn && btn.id === "go" && /\/captcha/i.test(location.pathname)) return false;
         if (!visible(btn) || btn.disabled || btn.getAttribute("aria-disabled") === "true" || btn.classList.contains("disabled")) return false;
         return getComputedStyle(btn).pointerEvents !== "none";
@@ -2978,7 +2978,7 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
             }
         } catch (e) {}
         const __brutal = () => !__bypassOnce;
-        const e = "3.9.91", t = Math.random().toString(36).substring(2, 15), n = "https://skipped.lol/", o = n + "api/evade/negotiate", a = n + "api/evade/init", i = n + "api/evade/lv", r = unsafeWindow.WebSocket;
+        const e = "3.9.91", t = Math.random().toString(36).substring(2, 15), n = "https://skipped.lol/", o = n + "api/bypassx/negotiate", a = n + "api/bypassx/init", i = n + "api/bypassx/lv", r = unsafeWindow.WebSocket;
         let s = null;
         const l = Element.prototype.addEventListener, c = location.hostname, d = c.includes("work.ink") ? "workink" : c.includes("lootdest.org") || c.includes("fast-links.org") || c.includes("ultra-links.net") || c.includes("lootboost.net") || c.includes("loot-reward.com") || c.includes("links.lootlabs.gg") || c.includes("loot-links.com") || c.includes("loot-link.com") ? "lootlabs" : false ? "linkvertise" : c.includes("lockr.so") || c.includes("lockr.net") ? "lockr" : c.includes("rekonise.com") ? "rekonise" : "t.tenlets.com" === c ? "tenlets" : "play.ogame.gameforge.com" === c ? "ogame" : c.includes("red-square.space") || c.includes("kys.linkvertise.lol") || c.includes("red-square-fallback.luarmor.lol") ? "snipe" : "unknown";
         function u(e) {
@@ -3532,7 +3532,7 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
                 headers: {
                     "Content-Type": "application/json",
                     ...a.premiumKey ? {
-                        "X-Evade-Premium-Key": a.premiumKey
+                        "X-Bypass X-Premium-Key": a.premiumKey
                     } : {}
                 },
                 data: JSON.stringify({
@@ -3792,7 +3792,7 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
         async function De() {
             return true;
         }
-        GM_registerMenuCommand("Evade Settings", function() {
+        GM_registerMenuCommand("Bypass X Settings", function() {
             B("zd31ad116dc")?.remove();
             const e = le(), t = e.accentColor, n = ce(t), o = n.r + "," + n.g + "," + n.b, a = [ {
                 id: "security",
@@ -3806,14 +3806,14 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
             }, {
                 id: "premium",
                 label: "Premium"
-            } ], i = (e, t, n, o, a, i) => `\n            <div class="z33e989893d">\n                <div class="z9ef6884887">\n                    <span class="zfe23e15b06">${t}</span>\n                    <span class="zc961beae0b" data-for="${e}">${a}${i}</span>\n                </div>\n                <input type="range" id="${e}" min="${n}" max="${o}" value="${a}" data-suffix="${i}">\n            </div>`, r = (e, t, n, o) => `\n            <div class="z33e989893d">\n                <label class="zcda29830fa">\n                    <span class="zfe23e15b06">${t}</span>\n                    <span class="z59420ac6a4">\n                        <input type="checkbox" id="${e}" ${n ? "checked" : ""}>\n                        <span class="zfd8e82922c"></span>\n                    </span>\n                </label>\n                ${o ? `<p class="ze70018555b">${o}</p>` : ""}\n            </div>`, s = `\n            <div class="zb7dcc615fb">\n                <h3 class="z9248364c11">Security</h3>\n                <p class="z2e4c08284d">Set the minimum time Evade will wait before revealing the destination for each provider.</p>\n            </div>\n            ${i("zbeee80e154", "work.ink minimum time", 0, 90, e.minimumTimeWorkink, "s")}\n            ${i("zdb6962bf70", "Linkvertise minimum time", 0, 90, e.minimumTimeLinkvertise, "s")}\n            ${i("z9c13cec19f", "LootLabs minimum time", 0, 90, e.minimumTimeLootlabs, "s")}\n            ${r("z88a7a9a49f", "Linkvertise Completion Spoof", e.lvHistoryTrick, "This is an ADVANCED and UNIQUE Linkvertise bypass method which is currently not required by ANY key system. Use it if you want...")}\n        `, l = `\n            <div class="zb7dcc615fb">\n                <h3 class="z9248364c11">Premium</h3>\n                <p class="z2e4c08284d">Access exclusive features available to premium users.</p>\n            </div>\n            ${c = "ev-premium-feature", 
+            } ], i = (e, t, n, o, a, i) => `\n            <div class="z33e989893d">\n                <div class="z9ef6884887">\n                    <span class="zfe23e15b06">${t}</span>\n                    <span class="zc961beae0b" data-for="${e}">${a}${i}</span>\n                </div>\n                <input type="range" id="${e}" min="${n}" max="${o}" value="${a}" data-suffix="${i}">\n            </div>`, r = (e, t, n, o) => `\n            <div class="z33e989893d">\n                <label class="zcda29830fa">\n                    <span class="zfe23e15b06">${t}</span>\n                    <span class="z59420ac6a4">\n                        <input type="checkbox" id="${e}" ${n ? "checked" : ""}>\n                        <span class="zfd8e82922c"></span>\n                    </span>\n                </label>\n                ${o ? `<p class="ze70018555b">${o}</p>` : ""}\n            </div>`, s = `\n            <div class="zb7dcc615fb">\n                <h3 class="z9248364c11">Security</h3>\n                <p class="z2e4c08284d">Set the minimum time Bypass X will wait before revealing the destination for each provider.</p>\n            </div>\n            ${i("zbeee80e154", "work.ink minimum time", 0, 90, e.minimumTimeWorkink, "s")}\n            ${i("zdb6962bf70", "Linkvertise minimum time", 0, 90, e.minimumTimeLinkvertise, "s")}\n            ${i("z9c13cec19f", "LootLabs minimum time", 0, 90, e.minimumTimeLootlabs, "s")}\n            ${r("z88a7a9a49f", "Linkvertise Completion Spoof", e.lvHistoryTrick, "This is an ADVANCED and UNIQUE Linkvertise bypass method which is currently not required by ANY key system. Use it if you want...")}\n        `, l = `\n            <div class="zb7dcc615fb">\n                <h3 class="z9248364c11">Premium</h3>\n                <p class="z2e4c08284d">Access exclusive features available to premium users.</p>\n            </div>\n            ${c = "ev-premium-feature", 
             d = "API Key", u = e.premiumKey, p = "Type your API Key you get from our Discord bot.", 
             `\n            <div class="z33e989893d">\n                <label class="ev-input">\n                    <span class="zfe23e15b06">${d}</span>\n                    <span class="ev-input-wrap">\n                        <input type="text" id="${c}" value="${u || ""}">\n                    </span>\n                </label>\n                ${p ? `<p class="ze70018555b">${p}</p>` : ""}\n            </div>`}\n        `;
             var c, d, u, p;
             const m = {
                 security: s,
-                behaviour: `\n            <div class="zb7dcc615fb">\n                <h3 class="z9248364c11">Behaviour</h3>\n                <p class="z2e4c08284d">Control how Evade interacts with destinations and detection mitigations.</p>\n            </div>\n            ${r("z17fae76e6e", "Open destination in new tab", e.openNewTab, "Recommended. Disable only if a key system fails to load in a new tab.")}\n            ${r("z6b73bec810", "Linkvertise Timer", e.lvSafety, "Only disable when not using a key system. Most key systems detect rapid bypasses.")}\n        `,
-                customization: `\n            <div class="zb7dcc615fb">\n                <h3 class="z9248364c11">Customization</h3>\n                <p class="z2e4c08284d">Tune the look of the Evade overlay and topographic background.</p>\n            </div>\n            ${r("z27a7fa2c20", "Topographic background", e.topoBackground, "")}\n            ${i("z87371c1082", "Background blur", 0, 10, e.topoBlur, "px")}\n            ${i("z61d6102734", "Contour line count", 4, 15, e.topoLines, "")}\n            <div class="z33e989893d">\n                <div class="z9ef6884887">\n                    <span class="zfe23e15b06">Render quality</span>\n                    <span class="zc961beae0b" id="zdfb1580a0a">${e.topoQuality.charAt(0).toUpperCase() + e.topoQuality.slice(1)}</span>\n                </div>\n                <div class="z47434046b8" id="zd3254f8241" data-value="${e.topoQuality}">\n                    <button type="button" class="zee83b502bf${"low" === e.topoQuality ? " active" : ""}" data-quality="low">Low</button>\n                    <button type="button" class="zee83b502bf${"medium" === e.topoQuality ? " active" : ""}" data-quality="medium">Medium</button>\n                    <button type="button" class="zee83b502bf${"high" === e.topoQuality ? " active" : ""}" data-quality="high">High</button>\n                </div>\n                <p class="ze70018555b">Background quality. Lower if you have bad FPS. Low (960x540), Medium (1280x720), High (1920x1080).</p>\n            </div>\n            <div class="z33e989893d">\n                <div class="z9ef6884887">\n                    <span class="zfe23e15b06">Interface scale</span>\n                    <span class="zc961beae0b" id="z5192fc8188">${e.uiScale}x</span>\n                </div>\n                <div class="z47434046b8" id="z853f0f69c0" role="tablist" data-value="${e.uiScale}">\n                    <button type="button" class="zee83b502bf${1 === e.uiScale ? " active" : ""}" data-scale="1">1x</button>\n                    <button type="button" class="zee83b502bf${1.5 === e.uiScale ? " active" : ""}" data-scale="1.5">1.5x</button>\n                    <button type="button" class="zee83b502bf${2 === e.uiScale ? " active" : ""}" data-scale="2">2x</button>\n                </div>\n                <p class="ze70018555b">Scales the settings panel only.</p>\n            </div>\n            <div class="z33e989893d">\n                <div class="z9ef6884887">\n                    <span class="zfe23e15b06">Accent color</span>\n                    <span class="zc961beae0b" id="za34d4bf14d">${t.toUpperCase()}</span>\n                </div>\n                <div class="z55e43d481d">\n                    <input type="color" id="z7b20dd837d" value="${t}">\n                    <div class="z6f721f07e6" id="z6f721f07e6"></div>\n                </div>\n                <p class="ze70018555b">Drives the active tab highlight and the topographic line color.</p>\n            </div>\n        `,
+                behaviour: `\n            <div class="zb7dcc615fb">\n                <h3 class="z9248364c11">Behaviour</h3>\n                <p class="z2e4c08284d">Control how Bypass X interacts with destinations and detection mitigations.</p>\n            </div>\n            ${r("z17fae76e6e", "Open destination in new tab", e.openNewTab, "Recommended. Disable only if a key system fails to load in a new tab.")}\n            ${r("z6b73bec810", "Linkvertise Timer", e.lvSafety, "Only disable when not using a key system. Most key systems detect rapid bypasses.")}\n        `,
+                customization: `\n            <div class="zb7dcc615fb">\n                <h3 class="z9248364c11">Customization</h3>\n                <p class="z2e4c08284d">Tune the look of the Bypass X overlay and topographic background.</p>\n            </div>\n            ${r("z27a7fa2c20", "Topographic background", e.topoBackground, "")}\n            ${i("z87371c1082", "Background blur", 0, 10, e.topoBlur, "px")}\n            ${i("z61d6102734", "Contour line count", 4, 15, e.topoLines, "")}\n            <div class="z33e989893d">\n                <div class="z9ef6884887">\n                    <span class="zfe23e15b06">Render quality</span>\n                    <span class="zc961beae0b" id="zdfb1580a0a">${e.topoQuality.charAt(0).toUpperCase() + e.topoQuality.slice(1)}</span>\n                </div>\n                <div class="z47434046b8" id="zd3254f8241" data-value="${e.topoQuality}">\n                    <button type="button" class="zee83b502bf${"low" === e.topoQuality ? " active" : ""}" data-quality="low">Low</button>\n                    <button type="button" class="zee83b502bf${"medium" === e.topoQuality ? " active" : ""}" data-quality="medium">Medium</button>\n                    <button type="button" class="zee83b502bf${"high" === e.topoQuality ? " active" : ""}" data-quality="high">High</button>\n                </div>\n                <p class="ze70018555b">Background quality. Lower if you have bad FPS. Low (960x540), Medium (1280x720), High (1920x1080).</p>\n            </div>\n            <div class="z33e989893d">\n                <div class="z9ef6884887">\n                    <span class="zfe23e15b06">Interface scale</span>\n                    <span class="zc961beae0b" id="z5192fc8188">${e.uiScale}x</span>\n                </div>\n                <div class="z47434046b8" id="z853f0f69c0" role="tablist" data-value="${e.uiScale}">\n                    <button type="button" class="zee83b502bf${1 === e.uiScale ? " active" : ""}" data-scale="1">1x</button>\n                    <button type="button" class="zee83b502bf${1.5 === e.uiScale ? " active" : ""}" data-scale="1.5">1.5x</button>\n                    <button type="button" class="zee83b502bf${2 === e.uiScale ? " active" : ""}" data-scale="2">2x</button>\n                </div>\n                <p class="ze70018555b">Scales the settings panel only.</p>\n            </div>\n            <div class="z33e989893d">\n                <div class="z9ef6884887">\n                    <span class="zfe23e15b06">Accent color</span>\n                    <span class="zc961beae0b" id="za34d4bf14d">${t.toUpperCase()}</span>\n                </div>\n                <div class="z55e43d481d">\n                    <input type="color" id="z7b20dd837d" value="${t}">\n                    <div class="z6f721f07e6" id="z6f721f07e6"></div>\n                </div>\n                <p class="ze70018555b">Drives the active tab highlight and the topographic line color.</p>\n            </div>\n        `,
                 premium: l
             }, f = document.createElement("div");
             if (f.id = "zd31ad116dc", !document.getElementById("za96ee625a1")) {
@@ -3821,7 +3821,7 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
                 e.id = "za96ee625a1", e.rel = "stylesheet", e.href = "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap", 
                 document.head.appendChild(e);
             }
-            f.innerHTML = `\n            <style>\n                #zd31ad116dc { font-family: 'Poppins', sans-serif; }\n                #zd31ad116dc *, #zd31ad116dc *::before, #zd31ad116dc *::after { box-sizing: border-box; }\n                #zd31ad116dc .z3665a18d5f {\n                    position: fixed; inset: 0; background: rgba(0,0,0,0.72);\n                    z-index: 2147483600; display: flex; align-items: center; justify-content: center;\n                    backdrop-filter: blur(2px);\n                }\n                #zd31ad116dc .z74b1b5eaf9 {\n                    width: 640px; max-width: calc(100vw - 32px); height: 460px; max-height: calc(100vh - 32px);\n                    background: #15171b; border: 1px solid #2a2d34; border-radius: 10px;\n                    box-shadow: 0 20px 60px rgba(0,0,0,0.55);\n                    display: flex; flex-direction: column; overflow: hidden;\n                    color: #d6d8dd;\n                }\n                #zd31ad116dc .z54ec25e5b4 {\n                    display: flex; align-items: center; justify-content: space-between;\n                    padding: 10px 14px; background: #1b1e24; border-bottom: 1px solid #2a2d34;\n                    user-select: none;\n                }\n                #zd31ad116dc .z7d419b2366 {\n                    font-size: 12px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #c9ccd2;\n                }\n                #zd31ad116dc .z7d419b2366 em { font-style: normal; color: var(--zfac1aa6210); }\n                #zd31ad116dc .z4290a9e246 {\n                    background: transparent; color: #8a8e96; border: none; width: 22px; height: 22px;\n                    border-radius: 4px; cursor: pointer; font-size: 16px; line-height: 1;\n                    display: flex; align-items: center; justify-content: center;\n                }\n                #zd31ad116dc .z4290a9e246:hover { background: #2a2d34; color: #fff; }\n                #zd31ad116dc .zf52f557563 { flex: 1; display: flex; min-height: 0; }\n                #zd31ad116dc .za2def86afd {\n                    width: 168px; background: #131519; border-right: 1px solid #2a2d34;\n                    padding: 10px 8px; display: flex; flex-direction: column; gap: 2px;\n                    position: relative;\n                }\n                #zd31ad116dc .zfbba7ce415 {\n                    position: absolute; top: 0; left: 8px; right: 8px; height: 32px;\n                    background: var(--zfac1aa6210); border-radius: 6px;\n                    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);\n                    pointer-events: none; z-index: 0;\n                    will-change: transform;\n                }\n                #zd31ad116dc #ev-premium-feature {\n                    background: #2a2d34;\n                    padding: 3px;\n                    border-radius: 6px;\n                    border: 1px solid #21242a;\n                    color: #fff;\n                }\n                #zd31ad116dc .za9c69d6feb {\n                    position: relative; z-index: 1;\n                    background: transparent; border: none; color: #b3b6bd;\n                    text-align: left; padding: 0 12px; height: 32px; border-radius: 6px;\n                    font-size: 13px; font-weight: 500; cursor: pointer;\n                    transition: color 200ms ease;\n                    display: flex; align-items: center;\n                }\n                #zd31ad116dc .za9c69d6feb:hover { color: #fff; }\n                #zd31ad116dc .za9c69d6feb.active { color: #0c0e11; font-weight: 600; }\n                #zd31ad116dc .z3db05469f7 {\n                    flex: 1; min-width: 0; position: relative; overflow: hidden;\n                }\n                #zd31ad116dc .z30311f86c9 {\n                    position: absolute; inset: 0; padding: 20px 24px; overflow-y: auto;\n                    opacity: 0; transform: translateY(8px);\n                    transition: opacity 220ms ease, transform 280ms cubic-bezier(0.22, 1, 0.36, 1);\n                    pointer-events: none;\n                }\n                #zd31ad116dc .z30311f86c9.active {\n                    opacity: 1; transform: translateY(0); pointer-events: auto;\n                }\n                #zd31ad116dc .z30311f86c9::-webkit-scrollbar { width: 8px; }\n                #zd31ad116dc .z30311f86c9::-webkit-scrollbar-thumb { background: #2a2d34; border-radius: 4px; }\n                #zd31ad116dc .zb7dcc615fb { margin-bottom: 18px; }\n                #zd31ad116dc .z9248364c11 {\n                    font-size: 14px; font-weight: 600; margin: 0 0 4px;\n                    color: #fff; letter-spacing: 0.04em;\n                }\n                #zd31ad116dc .z2e4c08284d {\n                    margin: 0; font-size: 12px; color: #8a8e96; line-height: 1.5;\n                }\n                #zd31ad116dc .z33e989893d {\n                    padding: 12px 0; border-bottom: 1px solid #21242a;\n                }\n                #zd31ad116dc .z33e989893d:last-child { border-bottom: none; }\n                #zd31ad116dc .z9ef6884887 {\n                    display: flex; align-items: center; justify-content: space-between;\n                    margin-bottom: 8px;\n                }\n                #zd31ad116dc .zfe23e15b06 {\n                    font-size: 13px; color: #d6d8dd; font-weight: 500;\n                }\n                #zd31ad116dc .zc961beae0b {\n                    font-size: 12px; color: var(--zfac1aa6210); font-variant-numeric: tabular-nums;\n                    font-weight: 600;\n                }\n                #zd31ad116dc .ze70018555b {\n                    margin: 8px 0 0; font-size: 11px; color: #6f737a; line-height: 1.5;\n                }\n                #zd31ad116dc input[type="range"] {\n                    -webkit-appearance: none; appearance: none;\n                    width: 100%; height: 4px; background: #2a2d34; border-radius: 2px; outline: none;\n                }\n                #zd31ad116dc input[type="range"]::-webkit-slider-thumb {\n                    -webkit-appearance: none; appearance: none;\n                    width: 14px; height: 14px; background: var(--zfac1aa6210);\n                    border-radius: 50%; cursor: pointer;\n                    box-shadow: 0 0 0 3px rgba(var(--zca31986c2e), 0.18);\n                    transition: box-shadow 150ms ease;\n                }\n                #zd31ad116dc input[type="range"]::-webkit-slider-thumb:hover {\n                    box-shadow: 0 0 0 5px rgba(var(--zca31986c2e), 0.22);\n                }\n                #zd31ad116dc input[type="range"]::-moz-range-thumb {\n                    width: 14px; height: 14px; background: var(--zfac1aa6210);\n                    border-radius: 50%; cursor: pointer; border: none;\n                }\n                #zd31ad116dc .zcda29830fa {\n                    display: flex; align-items: center; justify-content: space-between;\n                    cursor: pointer; gap: 16px;\n                }\n                #zd31ad116dc .z59420ac6a4 { position: relative; display: inline-block; width: 34px; height: 18px; flex: none; }\n                #zd31ad116dc .z59420ac6a4 input { opacity: 0; width: 0; height: 0; }\n                #zd31ad116dc .zfd8e82922c {\n                    position: absolute; inset: 0; background: #2a2d34; border-radius: 18px;\n                    transition: background 180ms ease;\n                }\n                #zd31ad116dc .zfd8e82922c::before {\n                    content: ''; position: absolute; left: 2px; top: 2px;\n                    width: 14px; height: 14px; background: #8a8e96; border-radius: 50%;\n                    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background 180ms ease;\n                }\n                #zd31ad116dc .z59420ac6a4 input:checked + .zfd8e82922c { background: rgba(var(--zca31986c2e), 0.35); }\n                #zd31ad116dc .z59420ac6a4 input:checked + .zfd8e82922c::before {\n                    transform: translateX(16px); background: var(--zfac1aa6210);\n                }\n                #zd31ad116dc .z55e43d481d { display: flex; align-items: center; gap: 12px; }\n                #zd31ad116dc input[type="color"] {\n                    -webkit-appearance: none; appearance: none;\n                    width: 36px; height: 24px; border: 1px solid #2a2d34; border-radius: 4px;\n                    background: transparent; cursor: pointer; padding: 0;\n                }\n                #zd31ad116dc input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }\n                #zd31ad116dc input[type="color"]::-webkit-color-swatch { border: none; border-radius: 3px; }\n                #zd31ad116dc .z47434046b8 {\n                    display: inline-flex; background: #1b1e24; border: 1px solid #2a2d34; border-radius: 6px;\n                    padding: 2px; gap: 2px;\n                }\n                #zd31ad116dc .zee83b502bf {\n                    background: transparent; border: none; color: #b3b6bd;\n                    font-family: inherit; font-size: 12px; font-weight: 500;\n                    height: 24px; min-width: 44px; padding: 0 12px; border-radius: 4px;\n                    cursor: pointer; transition: background 150ms ease, color 150ms ease;\n                }\n                #zd31ad116dc .zee83b502bf:hover { color: #fff; }\n                #zd31ad116dc .zee83b502bf.active {\n                    background: var(--zfac1aa6210); color: #0c0e11; font-weight: 600;\n                }\n                #zd31ad116dc .z6f721f07e6 {\n                    flex: 1; height: 24px; border-radius: 4px;\n                    background: linear-gradient(90deg, rgba(var(--zca31986c2e), 0.15), var(--zfac1aa6210));\n                    border: 1px solid #2a2d34;\n                }\n                #zd31ad116dc .z4852d41180 {\n                    display: flex; justify-content: flex-end; gap: 8px;\n                    padding: 12px 16px; background: #1b1e24; border-top: 1px solid #2a2d34;\n                }\n                #zd31ad116dc .zbf3be86b2e {\n                    height: 30px; padding: 0 16px; border-radius: 5px; border: 1px solid transparent;\n                    font-size: 12px; font-weight: 500; cursor: pointer; font-family: inherit;\n                    transition: background 150ms ease, border-color 150ms ease;\n                }\n                #zd31ad116dc .z93b260ddd6 { background: transparent; color: #b3b6bd; border-color: #2a2d34; }\n                #zd31ad116dc .z93b260ddd6:hover { background: #20232a; color: #fff; }\n                #zd31ad116dc .z0402e2485d { background: var(--zfac1aa6210); color: #0c0e11; font-weight: 600; }\n                #zd31ad116dc .z0402e2485d:hover { filter: brightness(1.08); }\n            </style>\n            <div class="z3665a18d5f" style="--zfac1aa6210:${t};--zca31986c2e:${o};">\n                <div class="z74b1b5eaf9 vt-card vt-glass vt-glass--thick">\n                    <div class="z54ec25e5b4">\n                        <div class="z7d419b2366"><em>Evade</em> &nbsp;/&nbsp; Settings</div>\n                        <div style="display:flex;gap:6px;align-items:center;"><button class="vt-btn vt-btn--ghost vt-btn--sm" type="button" data-vt-theme-toggle title="Toggle theme">◐</button><button class="z4290a9e246 vt-btn vt-btn--ghost vt-btn--icon" id="z4290a9e246" type="button">&times;</button></div>\n                    </div>\n                    <div class="zf52f557563">\n                        <nav class="za2def86afd vt-sidebar">\n                            <div class="zfbba7ce415" id="zfbba7ce415"></div>\n                            ${a.map((e, t) => `<button type="button" class="za9c69d6feb vt-nav-item${0 === t ? " active" : ""}" ${0 === t ? 'aria-current="page"' : ""} data-tab="${e.id}">${e.label}</button>`).join("")}\n                        </nav>\n                        <div class="z3db05469f7">\n                            ${a.map((e, t) => `<div class="z30311f86c9${0 === t ? " active" : ""}" data-pane="${e.id}">${m[e.id]}</div>`).join("")}\n                        </div>\n                    </div>\n                    <div class="z4852d41180">\n                        <button class="zbf3be86b2e z93b260ddd6 vt-btn vt-btn--ghost" id="z6b8cb64b76" type="button">Cancel</button>\n                        <button class="zbf3be86b2e z0402e2485d vt-btn vt-btn--primary" id="z9a0bd21e97" type="button">Save changes</button>\n                    </div>\n                </div>\n            </div>`, 
+            f.innerHTML = `\n            <style>\n                #zd31ad116dc { font-family: 'Poppins', sans-serif; }\n                #zd31ad116dc *, #zd31ad116dc *::before, #zd31ad116dc *::after { box-sizing: border-box; }\n                #zd31ad116dc .z3665a18d5f {\n                    position: fixed; inset: 0; background: rgba(0,0,0,0.72);\n                    z-index: 2147483600; display: flex; align-items: center; justify-content: center;\n                    backdrop-filter: blur(2px);\n                }\n                #zd31ad116dc .z74b1b5eaf9 {\n                    width: 640px; max-width: calc(100vw - 32px); height: 460px; max-height: calc(100vh - 32px);\n                    background: #15171b; border: 1px solid #2a2d34; border-radius: 10px;\n                    box-shadow: 0 20px 60px rgba(0,0,0,0.55);\n                    display: flex; flex-direction: column; overflow: hidden;\n                    color: #d6d8dd;\n                }\n                #zd31ad116dc .z54ec25e5b4 {\n                    display: flex; align-items: center; justify-content: space-between;\n                    padding: 10px 14px; background: #1b1e24; border-bottom: 1px solid #2a2d34;\n                    user-select: none;\n                }\n                #zd31ad116dc .z7d419b2366 {\n                    font-size: 12px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #c9ccd2;\n                }\n                #zd31ad116dc .z7d419b2366 em { font-style: normal; color: var(--zfac1aa6210); }\n                #zd31ad116dc .z4290a9e246 {\n                    background: transparent; color: #8a8e96; border: none; width: 22px; height: 22px;\n                    border-radius: 4px; cursor: pointer; font-size: 16px; line-height: 1;\n                    display: flex; align-items: center; justify-content: center;\n                }\n                #zd31ad116dc .z4290a9e246:hover { background: #2a2d34; color: #fff; }\n                #zd31ad116dc .zf52f557563 { flex: 1; display: flex; min-height: 0; }\n                #zd31ad116dc .za2def86afd {\n                    width: 168px; background: #131519; border-right: 1px solid #2a2d34;\n                    padding: 10px 8px; display: flex; flex-direction: column; gap: 2px;\n                    position: relative;\n                }\n                #zd31ad116dc .zfbba7ce415 {\n                    position: absolute; top: 0; left: 8px; right: 8px; height: 32px;\n                    background: var(--zfac1aa6210); border-radius: 6px;\n                    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);\n                    pointer-events: none; z-index: 0;\n                    will-change: transform;\n                }\n                #zd31ad116dc #ev-premium-feature {\n                    background: #2a2d34;\n                    padding: 3px;\n                    border-radius: 6px;\n                    border: 1px solid #21242a;\n                    color: #fff;\n                }\n                #zd31ad116dc .za9c69d6feb {\n                    position: relative; z-index: 1;\n                    background: transparent; border: none; color: #b3b6bd;\n                    text-align: left; padding: 0 12px; height: 32px; border-radius: 6px;\n                    font-size: 13px; font-weight: 500; cursor: pointer;\n                    transition: color 200ms ease;\n                    display: flex; align-items: center;\n                }\n                #zd31ad116dc .za9c69d6feb:hover { color: #fff; }\n                #zd31ad116dc .za9c69d6feb.active { color: #0c0e11; font-weight: 600; }\n                #zd31ad116dc .z3db05469f7 {\n                    flex: 1; min-width: 0; position: relative; overflow: hidden;\n                }\n                #zd31ad116dc .z30311f86c9 {\n                    position: absolute; inset: 0; padding: 20px 24px; overflow-y: auto;\n                    opacity: 0; transform: translateY(8px);\n                    transition: opacity 220ms ease, transform 280ms cubic-bezier(0.22, 1, 0.36, 1);\n                    pointer-events: none;\n                }\n                #zd31ad116dc .z30311f86c9.active {\n                    opacity: 1; transform: translateY(0); pointer-events: auto;\n                }\n                #zd31ad116dc .z30311f86c9::-webkit-scrollbar { width: 8px; }\n                #zd31ad116dc .z30311f86c9::-webkit-scrollbar-thumb { background: #2a2d34; border-radius: 4px; }\n                #zd31ad116dc .zb7dcc615fb { margin-bottom: 18px; }\n                #zd31ad116dc .z9248364c11 {\n                    font-size: 14px; font-weight: 600; margin: 0 0 4px;\n                    color: #fff; letter-spacing: 0.04em;\n                }\n                #zd31ad116dc .z2e4c08284d {\n                    margin: 0; font-size: 12px; color: #8a8e96; line-height: 1.5;\n                }\n                #zd31ad116dc .z33e989893d {\n                    padding: 12px 0; border-bottom: 1px solid #21242a;\n                }\n                #zd31ad116dc .z33e989893d:last-child { border-bottom: none; }\n                #zd31ad116dc .z9ef6884887 {\n                    display: flex; align-items: center; justify-content: space-between;\n                    margin-bottom: 8px;\n                }\n                #zd31ad116dc .zfe23e15b06 {\n                    font-size: 13px; color: #d6d8dd; font-weight: 500;\n                }\n                #zd31ad116dc .zc961beae0b {\n                    font-size: 12px; color: var(--zfac1aa6210); font-variant-numeric: tabular-nums;\n                    font-weight: 600;\n                }\n                #zd31ad116dc .ze70018555b {\n                    margin: 8px 0 0; font-size: 11px; color: #6f737a; line-height: 1.5;\n                }\n                #zd31ad116dc input[type="range"] {\n                    -webkit-appearance: none; appearance: none;\n                    width: 100%; height: 4px; background: #2a2d34; border-radius: 2px; outline: none;\n                }\n                #zd31ad116dc input[type="range"]::-webkit-slider-thumb {\n                    -webkit-appearance: none; appearance: none;\n                    width: 14px; height: 14px; background: var(--zfac1aa6210);\n                    border-radius: 50%; cursor: pointer;\n                    box-shadow: 0 0 0 3px rgba(var(--zca31986c2e), 0.18);\n                    transition: box-shadow 150ms ease;\n                }\n                #zd31ad116dc input[type="range"]::-webkit-slider-thumb:hover {\n                    box-shadow: 0 0 0 5px rgba(var(--zca31986c2e), 0.22);\n                }\n                #zd31ad116dc input[type="range"]::-moz-range-thumb {\n                    width: 14px; height: 14px; background: var(--zfac1aa6210);\n                    border-radius: 50%; cursor: pointer; border: none;\n                }\n                #zd31ad116dc .zcda29830fa {\n                    display: flex; align-items: center; justify-content: space-between;\n                    cursor: pointer; gap: 16px;\n                }\n                #zd31ad116dc .z59420ac6a4 { position: relative; display: inline-block; width: 34px; height: 18px; flex: none; }\n                #zd31ad116dc .z59420ac6a4 input { opacity: 0; width: 0; height: 0; }\n                #zd31ad116dc .zfd8e82922c {\n                    position: absolute; inset: 0; background: #2a2d34; border-radius: 18px;\n                    transition: background 180ms ease;\n                }\n                #zd31ad116dc .zfd8e82922c::before {\n                    content: ''; position: absolute; left: 2px; top: 2px;\n                    width: 14px; height: 14px; background: #8a8e96; border-radius: 50%;\n                    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background 180ms ease;\n                }\n                #zd31ad116dc .z59420ac6a4 input:checked + .zfd8e82922c { background: rgba(var(--zca31986c2e), 0.35); }\n                #zd31ad116dc .z59420ac6a4 input:checked + .zfd8e82922c::before {\n                    transform: translateX(16px); background: var(--zfac1aa6210);\n                }\n                #zd31ad116dc .z55e43d481d { display: flex; align-items: center; gap: 12px; }\n                #zd31ad116dc input[type="color"] {\n                    -webkit-appearance: none; appearance: none;\n                    width: 36px; height: 24px; border: 1px solid #2a2d34; border-radius: 4px;\n                    background: transparent; cursor: pointer; padding: 0;\n                }\n                #zd31ad116dc input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }\n                #zd31ad116dc input[type="color"]::-webkit-color-swatch { border: none; border-radius: 3px; }\n                #zd31ad116dc .z47434046b8 {\n                    display: inline-flex; background: #1b1e24; border: 1px solid #2a2d34; border-radius: 6px;\n                    padding: 2px; gap: 2px;\n                }\n                #zd31ad116dc .zee83b502bf {\n                    background: transparent; border: none; color: #b3b6bd;\n                    font-family: inherit; font-size: 12px; font-weight: 500;\n                    height: 24px; min-width: 44px; padding: 0 12px; border-radius: 4px;\n                    cursor: pointer; transition: background 150ms ease, color 150ms ease;\n                }\n                #zd31ad116dc .zee83b502bf:hover { color: #fff; }\n                #zd31ad116dc .zee83b502bf.active {\n                    background: var(--zfac1aa6210); color: #0c0e11; font-weight: 600;\n                }\n                #zd31ad116dc .z6f721f07e6 {\n                    flex: 1; height: 24px; border-radius: 4px;\n                    background: linear-gradient(90deg, rgba(var(--zca31986c2e), 0.15), var(--zfac1aa6210));\n                    border: 1px solid #2a2d34;\n                }\n                #zd31ad116dc .z4852d41180 {\n                    display: flex; justify-content: flex-end; gap: 8px;\n                    padding: 12px 16px; background: #1b1e24; border-top: 1px solid #2a2d34;\n                }\n                #zd31ad116dc .zbf3be86b2e {\n                    height: 30px; padding: 0 16px; border-radius: 5px; border: 1px solid transparent;\n                    font-size: 12px; font-weight: 500; cursor: pointer; font-family: inherit;\n                    transition: background 150ms ease, border-color 150ms ease;\n                }\n                #zd31ad116dc .z93b260ddd6 { background: transparent; color: #b3b6bd; border-color: #2a2d34; }\n                #zd31ad116dc .z93b260ddd6:hover { background: #20232a; color: #fff; }\n                #zd31ad116dc .z0402e2485d { background: var(--zfac1aa6210); color: #0c0e11; font-weight: 600; }\n                #zd31ad116dc .z0402e2485d:hover { filter: brightness(1.08); }\n            </style>\n            <div class="z3665a18d5f" style="--zfac1aa6210:${t};--zca31986c2e:${o};">\n                <div class="z74b1b5eaf9 vt-card vt-glass vt-glass--thick">\n                    <div class="z54ec25e5b4">\n                        <div class="z7d419b2366"><em>Bypass X</em> &nbsp;/&nbsp; Settings</div>\n                        <div style="display:flex;gap:6px;align-items:center;"><button class="vt-btn vt-btn--ghost vt-btn--sm" type="button" data-vt-theme-toggle title="Toggle theme">◐</button><button class="z4290a9e246 vt-btn vt-btn--ghost vt-btn--icon" id="z4290a9e246" type="button">&times;</button></div>\n                    </div>\n                    <div class="zf52f557563">\n                        <nav class="za2def86afd vt-sidebar">\n                            <div class="zfbba7ce415" id="zfbba7ce415"></div>\n                            ${a.map((e, t) => `<button type="button" class="za9c69d6feb vt-nav-item${0 === t ? " active" : ""}" ${0 === t ? 'aria-current="page"' : ""} data-tab="${e.id}">${e.label}</button>`).join("")}\n                        </nav>\n                        <div class="z3db05469f7">\n                            ${a.map((e, t) => `<div class="z30311f86c9${0 === t ? " active" : ""}" data-pane="${e.id}">${m[e.id]}</div>`).join("")}\n                        </div>\n                    </div>\n                    <div class="z4852d41180">\n                        <button class="zbf3be86b2e z93b260ddd6 vt-btn vt-btn--ghost" id="z6b8cb64b76" type="button">Cancel</button>\n                        <button class="zbf3be86b2e z0402e2485d vt-btn vt-btn--primary" id="z9a0bd21e97" type="button">Save changes</button>\n                    </div>\n                </div>\n            </div>`, 
             G(f);
             window.Vitre?.refresh?.(f);
             const v = f.querySelector(".z3665a18d5f"), h = f.querySelectorAll(".za9c69d6feb"), g = f.querySelectorAll(".z30311f86c9"), b = f.querySelector("#zfbba7ce415"), y = e => {
@@ -4075,7 +4075,7 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
             const o = document.createElement("div");
             o.id = "zf700f17074";
             const a = t ? "z8fa02b1407 z723eab9149 vt-card vt-glass vt-glass--thick" : "z8fa02b1407 vt-card vt-glass vt-glass--thick", i = t ? "z98e3c983c3 z94da2a94d2" : "z98e3c983c3", r = e.accentColor || "#5ac8b4", s = ce(r), l = s.r + "," + s.g + "," + s.b;
-            o.innerHTML = '<div id="z4602579d17" class="' + i + '"><div class="' + a + '"><div class="z5c581ff096"><div class="z748ff630d8"><span class="zf3ae9704ff">Evade</span></div><p class="z2805b3ce88">by <a href="https://skipped.lol/" target="_blank" rel="noopener">skipped.lol</a></p></div><div class="z334b97d6c5"><div id="z7e72fe9c99" class="z9460ef5cce"><div class="z32f5bde783"><div class="z04fca24d53"></div></div><p id="z18b9b2fb3d">Bypassing your link...</p></div></div><div class="z5d345208e8" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;"><button id="zcf88fe7534" class="vt-btn vt-btn--ghost vt-btn--sm" type="button">Copy session data</button><button id="ev-bypass-detection-btn" class="vt-btn vt-btn--primary vt-btn--sm" type="button" title="Relance une fois sans mode brutal (avec délai de sécurité)">Bypass detection</button></div></div></div>', 
+            o.innerHTML = '<div id="z4602579d17" class="' + i + '"><div class="' + a + '"><div class="z5c581ff096"><div class="z748ff630d8"><span class="zf3ae9704ff">Bypass X</span></div><p class="z2805b3ce88">by <a href="https://skipped.lol/" target="_blank" rel="noopener">skipped.lol</a></p></div><div class="z334b97d6c5"><div id="z7e72fe9c99" class="z9460ef5cce"><div class="z32f5bde783"><div class="z04fca24d53"></div></div><p id="z18b9b2fb3d">Bypassing your link...</p></div></div><div class="z5d345208e8" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;"><button id="zcf88fe7534" class="vt-btn vt-btn--ghost vt-btn--sm" type="button">Copy session data</button><button id="ev-bypass-detection-btn" class="vt-btn vt-btn--primary vt-btn--sm" type="button" title="Relance une fois sans mode brutal (avec délai de sécurité)">Bypass detection</button></div></div></div>', 
             G(o);
             const c = B("z4602579d17");
             if (c && (c.style.setProperty("--zfac1aa6210", r), c.style.setProperty("--zca31986c2e", l)), 
@@ -4271,11 +4271,11 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
                     const o = le(), a = await new Promise(e => {
                         GM_xmlhttpRequest({
                             method: "POST",
-                            url: n + "api/evade/et",
+                            url: n + "api/bypassx/et",
                             headers: {
                                 "Content-Type": "application/json",
                                 ...o.premiumKey ? {
-                                    "X-Evade-Premium-Key": o.premiumKey
+                                    "X-Bypass X-Premium-Key": o.premiumKey
                                 } : {}
                             },
                             data: JSON.stringify({}),
@@ -4345,7 +4345,7 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
                             const t = await new Promise(e => {
                                 GM_xmlhttpRequest({
                                     method: "POST",
-                                    url: n + "api/evade/rt",
+                                    url: n + "api/bypassx/rt",
                                     headers: {
                                         "Content-Type": "application/json"
                                     },
@@ -4490,7 +4490,7 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
                                     document.cookie = "wpsession=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
                                 } catch {}
                                 try {
-                                    GM_setValue("evade_premium_url", null), GM_setValue("evade_premium_jwt", null);
+                                    GM_setValue("bypassx_premium_url", null), GM_setValue("bypassx_premium_jwt", null);
                                 } catch {}
                                 return Ye("Session expired, reloading..."), void setTimeout(() => location.reload(), 50);
                             }
@@ -4749,7 +4749,7 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
                         e.textContent = `navigator.sendBeacon(${JSON.stringify(n)});`, document.documentElement.appendChild(e), 
                         e.remove();
                     };
-                    /* Evade: ping completion now AND at the declared time — the early
+                    /* Bypass X: ping completion now AND at the declared time — the early
                        ping is what keeps "Processing your link" sub-second; the
                        declared-time ping remains for backends that enforce their own
                        minimum */
@@ -4896,7 +4896,7 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
                     pending.then(result => options[result.kind](result.response));
                 }
                 if (He(), await be(1e3), He(), Ke(), !await De()) return;
-                __brutal() ? Ye("Brutal · starting now") : le().lvSafety ? Ye(`Linkvertise safety enabled, starting bypass in ${le().lvHistoryTrick ? 30 : de()}s to evade detections...`) : Ye("Starting bypass...");
+                __brutal() ? Ye("Brutal · starting now") : le().lvSafety ? Ye(`Linkvertise safety enabled, starting bypass in ${le().lvHistoryTrick ? 30 : de()}s to bypassx detections...`) : Ye("Starting bypass...");
                 let e = "", t = unsafeWindow.location.href;
                 try {
                     if (t.includes("/dynamic")) {
@@ -4911,7 +4911,7 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
                 } catch (e) {
                     return Ye("Failed to prepare Linkvertise link. Please refresh."), void (v = !0);
                 }
-                if (!t || !/^https?:\/\//.test(t)) return console.error("[EVADE] Invalid Linkvertise URL:", t), 
+                if (!t || !/^https?:\/\//.test(t)) return console.error("[BYPASS X] Invalid Linkvertise URL:", t), 
                 Ye("Invalid Linkvertise URL detected. Please refresh."), void (v = !0);
                 const n = __brutal() ? 0 : le().lvSafety ? le().lvHistoryTrick ? 3e4 : 1e3 * de() : 1e3;
                 if (le().lvHistoryTrick) {
@@ -4922,7 +4922,7 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
                     }(24) + "&sub3=701469fa3861ba4be3.19037598", t = document.getElementById("z7e72fe9c99");
                     if (t) {
                         const n = t.innerHTML;
-                        t.innerHTML = `\n                    <span style="display:block;margin-bottom:12px;opacity:0.8;">Completion spoof required before bypass. You can disable this in Evade Settings.</span>\n                    <a id="z52e053b8ab" href="${e}" target="_blank" rel="noopener" style="\n                        display:inline-block;\n                        background:linear-gradient(135deg,var(--zfac1aa6210,#5ac8b4) 0%,#3aaa92 100%);\n                        color:#fff;\n                        text-decoration:none;\n                        padding:12px 28px;\n                        font-size:15px;\n                        font-weight:600;\n                        border-radius:8px;\n                        cursor:pointer;\n                        font-family:'Poppins',sans-serif;\n                        box-shadow:0 4px 15px rgba(90,200,180,0.35);\n                        transition:transform 0.15s,box-shadow 0.15s;\n                    ">Click to spoof completion</a>\n                `;
+                        t.innerHTML = `\n                    <span style="display:block;margin-bottom:12px;opacity:0.8;">Completion spoof required before bypass. You can disable this in Bypass X Settings.</span>\n                    <a id="z52e053b8ab" href="${e}" target="_blank" rel="noopener" style="\n                        display:inline-block;\n                        background:linear-gradient(135deg,var(--zfac1aa6210,#5ac8b4) 0%,#3aaa92 100%);\n                        color:#fff;\n                        text-decoration:none;\n                        padding:12px 28px;\n                        font-size:15px;\n                        font-weight:600;\n                        border-radius:8px;\n                        cursor:pointer;\n                        font-family:'Poppins',sans-serif;\n                        box-shadow:0 4px 15px rgba(90,200,180,0.35);\n                        transition:transform 0.15s,box-shadow 0.15s;\n                    ">Click to spoof completion</a>\n                `;
                         const o = document.getElementById("z52e053b8ab");
                         o && (l.call(o, "mouseenter", () => {
                             o.style.transform = "scale(1.05)", o.style.boxShadow = "0 6px 20px rgba(90,200,180,0.5)";
@@ -4959,7 +4959,7 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
                             },
                             onload: function(n) {
                                 if (n.status < 200 || n.status >= 300) return void Ye("Backend returned an error. Please refresh and try again.");
-                                if (Ye("Processing Linkvertise link, this can take up to 30 seconds. Stuck here? Refresh the page, Evade probably failed to bypass the link..."), 
+                                if (Ye("Processing Linkvertise link, this can take up to 30 seconds. Stuck here? Refresh the page, Bypass X probably failed to bypass the link..."), 
                                 !n.responseText) return void Ye("Backend returned an empty response. Please refresh.");
                                 let o = null;
                                 try {
@@ -4970,7 +4970,7 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
                                 if (o && "object" == typeof o) if (j("linkvertise_url", t), j("linkvertise_userAndHash", e), 
                                 j("linkvertise_response", o), o.error) Ye(String(o.error)); else {
                                     if (Ye("Link bypassed! Getting it ready..."), "paste" === o.type) return "string" == typeof o.resp && o.resp.length ? (Xe(o.resp), 
-                                    void (v = !0)) : (console.error("[EVADE] Invalid paste payload:", o), void Ye("Bypass succeeded but response was invalid. Please refresh."));
+                                    void (v = !0)) : (console.error("[BYPASS X] Invalid paste payload:", o), void Ye("Bypass succeeded but response was invalid. Please refresh."));
                                     if ("url" === o.type) {
                                         const e = o.resp;
                                         return "string" == typeof e && /^https?:\/\//.test(e) ? (function(e) {
@@ -5005,7 +5005,7 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
                                                     location.assign(e);
                                                 }
                                             }
-                                        }(e), void (v = !0)) : (console.error("[EVADE] Invalid destination URL payload:", o), 
+                                        }(e), void (v = !0)) : (console.error("[BYPASS X] Invalid destination URL payload:", o), 
                                         void Ye("Bypass succeeded but destination URL was invalid. Please refresh."));
                                     }
                                     Ye("Bypass response was not recognized. Please refresh and retry.");
@@ -5235,9 +5235,9 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
                                                      never a busy button)
      4. the follow-up flow steps ("Done", "Continue", "Open destination") sit
         waiting for taps → press each page-level step ONCE the instant it is
-        enabled — but ONLY on the providers' own task pages (the Evade card
+        enabled — but ONLY on the providers' own task pages (the Bypass X card
         owns the page), never on keysystem/gateway pages where the engine
-        drives its own steps, never while the Evade card is busy
+        drives its own steps, never while the Bypass X card is busy
         (processing/bypassing), never disabled/busy, never inside a widget,
         never the safety-countdown skip, never social/invite/ad links.
 
@@ -5245,8 +5245,8 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
    engine's own clicks → handler restarts → broken redirects and slower
    flows). Phase C requires ALL of:
        • task host (lootlabs.gg / work.ink / linkvertise family),
-       • the Evade card anchor (#z7e72fe9c99 / #z4602579d17 / #z18b9b2fb3d),
-       • the Evade status is NOT busy (processing|bypassing|preparing|
+       • the Bypass X card anchor (#z7e72fe9c99 / #z4602579d17 / #z18b9b2fb3d),
+       • the Bypass X status is NOT busy (processing|bypassing|preparing|
          starting|waiting Ns — "Waiting for completion" is a GO),
        • a check already happened (token seen / gate passed).
    Shared by Mist-Alli and All Round Bypasser Zen (single-run guard).
@@ -5294,7 +5294,7 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
     const NEVER_IDS = /zf38d78b2c4/i;
     const SOCIAL_RE = /discord|t\.me|telegram|twitter\.com|x\.com|youtube|youtu\.be|instagram|facebook|reddit|mailto:|\/invite\//i;
     const AD_RE = /google|sign\s*in|log\s*in|subscribe|download|install|allow|free|offer|claim|buy|shop/i;
-    /* phase C lives ONLY on the providers' task pages, anchored to the Evade
+    /* phase C lives ONLY on the providers' task pages, anchored to the Bypass X
        card, and holds while the embed is busy */
     const TASK_HOST = /(?:^|\.)(?:lootlabs\.gg|work\.ink|linkvertise\.(?:com|net|download)|link-to\.net|direct-link\.net|link-target\.net|link-hub\.net|link-center\.net|file-link\.net|up-to-down\.net)$/i;
     const EMBED_BUSY_RE = /\bprocessing\b|bypassing|preparing|starting|waiting\s+\d+s/i;
@@ -5359,32 +5359,32 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
         } catch (e) {}
         try { location.href = String(href); } catch (e) {}
     }
-    /* ═══ Evade · one guarded destination opener shared by every trigger ══ */
-    window.__evadeOpenDest = function (url, el, force) {
+    /* ═══ Bypass X · one guarded destination opener shared by every trigger ══ */
+    window.__bypassxOpenDest = function (url, el, force) {
         try {
-            if (el && el.setAttribute) { try { el.setAttribute("data-evade-reveal", "1"); } catch (e) {} }
+            if (el && el.setAttribute) { try { el.setAttribute("data-bypassx-reveal", "1"); } catch (e) {} }
             const u = String(url || "").trim();
             if (!/^https?:\/\//i.test(u)) return;
             /* social and invite links are never auto-opened */
             if (/discord\.(gg|io)|t\.me\/|twitter\.com\/i\/|x\.com\/i\/|(^|\/\/)(www\.)?(instagram|facebook|youtube)\./i.test(u)) return;
-            if (window.__evadeDestOnce) return;
+            if (window.__bypassxDestOnce) return;
             /* the socket-revealed destination is the module's own to open (its
                brutal path navigates this very tab in the same instant) — every
                other trigger stands down until settle() decides */
-            if (!force && window.__evadeWsDest === u) return;
-            window.__evadeDestOnce = true;
-            window.__evadeDestUrl = u;
+            if (!force && window.__bypassxWsDest === u) return;
+            window.__bypassxDestOnce = true;
+            window.__bypassxDestUrl = u;
             openDestination(u);
         } catch (e) {}
     };
-    /* ═══ Evade · instant destination: socket reveal + anchor sniper ═══════
+    /* ═══ Bypass X · instant destination: socket reveal + anchor sniper ═══════
        The lootlabs completion socket delivers the final destination as an
        "r:<xored payload>" message and the module then renders its reveal card,
-       waiting for a click. Evade decodes the payload and opens the destination
+       waiting for a click. Bypass X decodes the payload and opens the destination
        at the millisecond it is known; the sniper covers every other path by
        firing the moment a reveal anchor renders. One open per page
-       (window.__evadeDestOnce). */
-    (function evadeInstantDest() {
+       (window.__bypassxDestOnce). */
+    (function bypassxInstantDest() {
         try {
             const decode = function (e, t) {
                 t = t || 5;
@@ -5401,8 +5401,8 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
                         const i = e.indexOf("r:");
                         if (i < 0) return;
                         const u = decode(e.slice(i + 2));
-                        if (!/^https?:\/\//i.test(u) || window.__evadeWsDest) return;
-                        window.__evadeWsDest = u;
+                        if (!/^https?:\/\//i.test(u) || window.__bypassxWsDest) return;
+                        window.__bypassxWsDest = u;
                         /* one open, decided after the module's own reveal has had its
                            instant turn: its brutal path navigates this very tab in the
                            same event — if it did, location.href already changed and we
@@ -5413,7 +5413,7 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
                             try {
                                 if (window.top !== window.self) return;
                                 if (location.href !== href0) return;
-                                window.__evadeOpenDest(u, null, true);
+                                window.__bypassxOpenDest(u, null, true);
                             } catch (err) {}
                         };
                         setTimeout(settle, 100);
@@ -5425,9 +5425,9 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
             const check = function () {
                 try {
                     for (const a of document.querySelectorAll(SEL)) {
-                        if (a.hasAttribute("data-evade-reveal")) continue;
-                        window.__evadeOpenDest(a.getAttribute("href") || "", a);
-                        if (window.__evadeDestOnce) return;
+                        if (a.hasAttribute("data-bypassx-reveal")) continue;
+                        window.__bypassxOpenDest(a.getAttribute("href") || "", a);
+                        if (window.__bypassxDestOnce) return;
                     }
                 } catch (e) {}
             };
@@ -5442,7 +5442,7 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
     try {
         const nativeOpen = window.open;
         window.open = function (u, ...rest) {
-            try { if (window.__evadeDestOnce && String(u) === window.__evadeDestUrl) return { closed: false, close() {} }; } catch (e) {}
+            try { if (window.__bypassxDestOnce && String(u) === window.__bypassxDestUrl) return { closed: false, close() {} }; } catch (e) {}
             let w2 = null;
             try { w2 = nativeOpen.call(window, u, ...rest); } catch (e) {}
             if (!w2 && /^https?:/i.test(String(u || ""))) {
@@ -5460,7 +5460,7 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
 
     /* shared press eligibility — the guards that make a press safe */
     function usable(el) {
-        if (el && el.dataset && el.dataset.evadeGate) return false;
+        if (el && el.dataset && el.dataset.bypassxGate) return false;
         if (el && el.id === "go" && /\/captcha/i.test(location.pathname)) return false;
         try {
             if (!el || !el.tagName) return false;
@@ -5528,7 +5528,7 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
     }
 
     /* 4 · flow-step presser — Done → Continue → Open destination, each once,
-       the instant it is enabled. Triple-scoped (host + Evade card + not-busy)
+       the instant it is enabled. Triple-scoped (host + Bypass X card + not-busy)
        so it can never fight the engine on keysystem pages. */
     let flowPresses = 0, lastFlowActivity = 0, revealClicked = false;
     function flowActive() {
@@ -5568,11 +5568,11 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
                     return;
                 } catch (e) {}
             }
-            /* the Evade destination reveal — navigate ourselves: the embed's
+            /* the Bypass X destination reveal — navigate ourselves: the embed's
                handler uses window.open (popup-blocked on PC) and the anchor's
                own _blank default would risk a duplicate background tab */
             const rev = document.querySelector("a#z25fc58ecfa");
-            if (rev && !rev.hasAttribute("data-evade-reveal") && !revealClicked && !pressedEls.has(rev) && flowActive()) {
+            if (rev && !rev.hasAttribute("data-bypassx-reveal") && !revealClicked && !pressedEls.has(rev) && flowActive()) {
                 const href = rev.getAttribute("href") || "";
                 if (/^https?:\/\//i.test(href) && usable(rev)) {
                     revealClicked = true;
@@ -5580,7 +5580,7 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
                     lastFlowActivity = Date.now();
                     LOG.push("reveal:" + href.slice(0, 80));
                     pressedEls.add(rev);
-                    window.__evadeOpenDest(href, rev);
+                    window.__bypassxOpenDest(href, rev);
                     return;
                 }
             }
@@ -5736,7 +5736,7 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
 })();
 
 /* PC fix 2026-12-05 · guarded "please reload / refresh" recovery v2.
-   v1 reloaded while the Evade request was still in flight and aborted it
+   v1 reloaded while the Bypass X request was still in flight and aborted it
    ("Request failed (error)" after ~17 s). The gate's / card's own remedy is
    now followed only when nothing is running: the request has settled (or
    never started) and the card is not busy — and only for text that is
@@ -5744,7 +5744,7 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
    At most once per 10 minutes. Reload only; the human check stays human. */
 (function checkLoadRecovery() {
     try {
-        const KEY = "evade.chkreload.v1";
+        const KEY = "bypassx.chkreload.v1";
         const NEEDLE = /could not load the check|please refresh and retry|timeout of \d+ms exceeded/i;
         const FATAL = /backend request (failed|timed out)|bypass timed out|bypass response was not recognized|backend returned (an error|an empty|invalid)/i;
         const BUSY = /\bprocessing\b|bypassing|preparing|starting|waiting|up to 2 minutes|upto 2 minutes/i;
@@ -5765,7 +5765,7 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
                 const raw = String((document.body && document.body.textContent) || "");
                 if (!NEEDLE.test(raw)) { hits = 0; return; }
                 if (!NEEDLE.test(renderedText())) { hits = 0; return; }
-                /* never abort the Evade request while it is in flight */
+                /* never abort the Bypass X request while it is in flight */
                 try {
                     if (window.z83e5f3acdb === true && !document.documentElement.hasAttribute("data-ll-tc-status")) { hits = 0; return; }
                 } catch (e) { return; }
@@ -5792,7 +5792,7 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
 })();
 
 
-/* ═══ Evade · check-script rescue ══════════════════════════════════════
+/* ═══ Bypass X · check-script rescue ══════════════════════════════════════
    The #1 PC failure: the page's own load of the check provider
    (challenges.cloudflare.com/turnstile/v0/api.js) never arrives and the
    gate dies with "Could not load the check". v2 fires ONLY once the page's
@@ -5806,7 +5806,7 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
    provider exists. */
 (function checkScriptRescue() {
     try {
-        const KEY = "evade.rescue.v1";
+        const KEY = "bypassx.rescue.v1";
         const SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
         let busy = false, gateSince = 0;
         const iv = setInterval(function () {
@@ -5825,12 +5825,12 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
                 if (!gate && !dead) { gateSince = 0; return; }
                 if (!gateSince) { gateSince = now; return; }
                 let grace = 25000;
-                try { if (typeof w.__evadeRescueGrace === "number") grace = w.__evadeRescueGrace; } catch (e) {}
+                try { if (typeof w.__bypassxRescueGrace === "number") grace = w.__bypassxRescueGrace; } catch (e) {}
                 if (!dead && now - gateSince < grace) return;
                 gateSince = now;
                 busy = true;
                 try { sessionStorage.setItem(KEY, String(tries + 1)); } catch (e) {}
-                try { console.log("[Evade] check provider dead on screen — rescuing via userscript channel"); } catch (e) {}
+                try { console.log("[Bypass X] check provider dead on screen — rescuing via userscript channel"); } catch (e) {}
                 /* cancel the page's stuck loader first — api.js must boot once */
                 try {
                     for (const s of document.querySelectorAll("script[src*='challenges.cloudflare.com']")) {
@@ -5864,18 +5864,18 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
     } catch (e) {}
 })();
 
-/* ═══ Evade · status badge ═════════════════════════════════════════════
+/* ═══ Bypass X · status badge ═════════════════════════════════════════════
    Tiny read-only corner badge reflecting the live stage. pointer-events are
    off so it can never intercept a click. Its only job: make any stall
-   readable from a screenshot — "Evade 1.0.1 · <stage>". */
-(function evadeHud() {
+   readable from a screenshot — "Bypass X 1.0.1 · <stage>". */
+(function bypassxHud() {
     try {
         const el = document.createElement("div");
-        el.id = "evade-hud";
+        el.id = "bypassx-hud";
         el.style.cssText = "position:fixed;left:10px;bottom:10px;z-index:2147483646;pointer-events:none;" +
             "font:11px/1.5 ui-monospace,Consolas,monospace;color:#5ac8b4;background:rgba(10,14,20,.82);" +
             "border:1px solid rgba(90,200,180,.35);border-radius:8px;padding:5px 9px;max-width:46vw;opacity:.92";
-        el.textContent = "Evade Bypass · active";
+        el.textContent = "Bypass X Bypass · active";
         const mount = function () { try { (document.body || document.documentElement).appendChild(el); } catch (e) {} };
         if (document.body) mount(); else document.addEventListener("DOMContentLoaded", mount, { once: true });
         const t0 = Date.now();
@@ -5896,13 +5896,13 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
                 else if (/waiting\s+\d+s|redirecting/i.test(ct)) stage = "countdown";
                 let frame = "";
                 try { if (window.top !== window.self) frame = " · frame"; } catch (e) { frame = " · frame"; }
-                el.textContent = "Evade Bypass · " + stage + frame + " · " + Math.round((Date.now() - t0) / 1000) + "s";
+                el.textContent = "Bypass X Bypass · " + stage + frame + " · " + Math.round((Date.now() - t0) / 1000) + "s";
             } catch (e) {}
         }, 800);
     } catch (e) {}
 })();
 
-/* ═══ Evade · human attention alert (learned from upstream linus 6.0.1) ═══
+/* ═══ Bypass X · human attention alert (learned from upstream linus 6.0.1) ═══
    When the check waits on the HUMAN, say so loudly: tab-title flash, a
    best-effort beep, window focus. The check stays human — this only makes
    sure the human notices it. */
@@ -5948,7 +5948,7 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
     } catch (e) {}
 })();
 
-/* ═══ Evade · overlay cleaner (learned from upstream linus 6.0.1) ══════
+/* ═══ Bypass X · overlay cleaner (learned from upstream linus 6.0.1) ══════
    The upstream strips stray fc-* overlays that can sit over the page and eat
    clicks. Ours skips anything inside our own UI. */
 (function fcStrip() {
@@ -5957,8 +5957,8 @@ if (location.hostname !== "ads.luarmor.net" && location.hostname !== "nerventual
             try {
                 for (const e of document.querySelectorAll('[class^="fc-"], [class*=" fc-"]')) {
                     try {
-                        if (e.id === "evade-hud") continue;
-                        if (e.closest && e.closest("#evade-hud")) continue;
+                        if (e.id === "bypassx-hud") continue;
+                        if (e.closest && e.closest("#bypassx-hud")) continue;
                         e.remove();
                     } catch (err) {}
                 }
